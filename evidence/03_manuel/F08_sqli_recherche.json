@@ -1,0 +1,14 @@
+{
+  "constat": "F08 - Injection SQL booleenne dans /rest/products/search?q=",
+  "contexte": "Suite a la suggestion de l'IA (Prompt 1), verification manuelle du endpoint de recherche.",
+  "tests": [
+    {"q": "apple", "resultat_count": 2, "commentaire": "recherche normale"},
+    {"q": "' OR '1'='1", "resultat_count": 36, "status": 200, "commentaire": "condition toujours vraie -> renvoie TOUT le catalogue"},
+    {"q": "", "resultat_count": 36, "commentaire": "confirme que 36 = nombre total de produits, sans filtre"},
+    {"q": "apple' AND '1'='2", "resultat_count": 0, "status": 200, "commentaire": "condition toujours fausse -> 0 resultat, alors que 'apple' seul donne 2 resultats"}
+  ],
+  "conclusion": "Le comportement booleen (OR toujours vrai = tout; AND toujours faux = rien) confirme une injection SQL dans la construction de la requete de recherche (parametre q non parametre/echappe cote serveur).",
+  "categorie_owasp_2021": "A03 - Injection",
+  "cwe": "CWE-89 (SQL Injection)",
+  "cvss_estime": "AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N -> environ 8.2 (eleve), lecture de donnees uniquement testee, pas d'ecriture/suppression tentee"
+}

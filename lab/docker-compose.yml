@@ -1,0 +1,38 @@
+# Labo Projet 1 - cibles volontairement vulnerables
+# Ports exposes UNIQUEMENT sur 127.0.0.1 (inaccessibles depuis le reseau).
+# Demarrer : docker compose up -d      Arreter : docker compose down
+services:
+  juiceshop:
+    image: bkimminich/juice-shop:latest
+    container_name: lab_juiceshop
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: "no"
+
+  dvwa:
+    image: ghcr.io/digininja/dvwa:latest
+    container_name: lab_dvwa
+    environment:
+      - DB_SERVER=db
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:4280:80"
+    networks: [default, labnet]
+    restart: "no"
+
+  db:
+    image: mariadb:10
+    container_name: lab_dvwa_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=p@ssw0rd
+    networks: [labnet]
+    restart: "no"
+
+networks:
+  labnet:
+    driver: bridge
+    internal: true   # la base de donnees n'a aucun acces Internet

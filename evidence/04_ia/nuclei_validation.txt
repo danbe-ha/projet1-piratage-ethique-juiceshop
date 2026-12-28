@@ -1,0 +1,14 @@
+
+                     __     _
+   ____  __  _______/ /__  (_)
+  / __ \/ / / / ___/ / _ \/ /
+ / / / / /_/ / /__/ /  __/ /
+/_/ /_/\__,_/\___/_/\___/_/   v3.11.1
+
+		projectdiscovery.io
+
+[[34mINF[0m] nuclei-templates are not installed, installing...
+[[34mINF[0m] Successfully installed nuclei-templates at C:\Users\DELL\nuclei-templates
+[[34mVER[0m] Started metrics server at localhost:9092
+[[31mERR[0m] Error occurred loading template C:\juiceshop-lab\evidence\04_ia\nuclei_gabarit_IA.yaml: cause="Could not load template C:\\juiceshop-lab\\evidence\\04_ia\\nuclei_gabarit_IA.yaml: yaml: line 31: mapping values are not allowed in this context"
+[[1;31mFTL[0m] Could not validate templates: errors occurred during template validation

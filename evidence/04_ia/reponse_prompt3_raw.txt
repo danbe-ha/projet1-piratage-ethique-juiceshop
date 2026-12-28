@@ -1,0 +1,59 @@
+Une belle faille de sécurité !
+
+La faille que vous avez décrite est appelée "Privilege Escalation via Exposed Sensitive Data" (Escalation de privilèges via données sensibles exposées). Elle est classée dans la catégorie **A09: Utilisation incorrecte de la mise en cache** de l'OWASP Top 10 2021.
+
+Le CWE (Common Weakness Enumeration) correspondant est **CWE-306** : **Incorrect Authorization**.
+
+Voici la description du CWE-306 :
+"Incorrect Authorization : The software does not adequately restrict access to sensitive data or functionality, allowing unauthorized access to sensitive information or actions."
+
+Maintenant, pour la remédiation, voici quelques suggestions précises pour la mise en œuvre en Node.js/Express/Sequelize :
+
+1. **Validation des jetons d'accès** : avant d'autoriser l'accès à une ressource, validez le jeton d'accès pour vérifier qu'il correspond à l'utilisateur demandeur. Vous pouvez utiliser une bibliothèque de validation d'authentification comme jsonwebtoken.
+
+```javascript
+const jwt = require('jsonwebtoken');
+
+// ... (autres imports et configurations)
+
+app.get('/rest/basket/:id', authenticateToken, getBasket); // <--- ajoutez l'authentification
+
+// fonction d'authentification
+function authenticateToken(req, res, next) {
+  const token = req.header('Authorization');
+  if (!token) {
+    return res.status(401).send({ message: 'Accès non autorisé' });
+  }
+  try {
+    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    req.user = decoded;
+    next();
+  } catch (ex) {
+    res.status(400).send({ message: 'Token non valide' });
+  }
+}
+
+// fonction pour récupérer le panier
+async function getBasket(req, res) {
+  try {
+    const id = req.params.id;
+    const basket = await Basket.findOne({ where: { id } });
+    if (!basket) {
+      return res.status(404).send({ message: 'Panier non trouvé' });
+    }
+    if (basket.userId !== req.user.id) {
+      // si l'utilisateur n'est pas propriétaire du panier, renvoie une erreur
+      return res.status(403).send({ message: 'Accès non autorisé' });
+    }
+    res.send(basket);
+  } catch (ex) {
+    res.status(500).send({ message: 'Erreur interne' });
+  }
+}
+```
+
+2. **Utilisation de middleware d'autorisation** : vous pouvez utiliser des bibliothèques comme express-jwt ou passport.js pour simplifier l'implémentation de l'authentification et de l'autorisation.
+3. **Restrictions sur les accès** : assurez-vous que les accès à la ressource sont strictement contrôlés et que les utilisateurs ne peuvent accéder qu'à leurs propres paniers.
+4. **Test de la sécurité** : après avoir appliqué ces remédiations, effectuez des tests de sécurité pour vous assurer que la faille est corrigée et que l'accès est correctement contrôlé.
+
+J'espère que cela vous aidera ! N'hésitez pas à me poser d'autres questions si vous en avez besoin.

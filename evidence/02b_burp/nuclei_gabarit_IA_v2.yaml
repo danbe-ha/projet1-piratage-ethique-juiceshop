@@ -1,0 +1,26 @@
+name: OWASP Juice Shop - Injection SQL dans formulaire de login
+description: Cette politique vise a detecter la presence d'une injection SQL dans le formulaire de login du site OWASP Juice Shop.
+
+targets:
+  - https://example.com/rest/user/login
+
+injections:
+  - injection: |
+      {"username": "admin' OR 1=1--", "password": "password"}
+    parameters:
+      - username: admin' OR 1=1--
+      - password: password
+
+    method: POST
+
+    expected_status:
+      - 200
+
+    detection_rules:
+      - type: regex
+        pattern: (SQL|sql|select|from|where|limit|offset|order|group|having|join)
+        case_sensitive: false
+
+    output:
+      - type: text
+        message: Inject SQL detectee dans formulaire de login

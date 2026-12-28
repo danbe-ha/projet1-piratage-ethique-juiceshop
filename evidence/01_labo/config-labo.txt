@@ -1,0 +1,5 @@
+# Labo Projet 1 - cibles volontairement vulnerables
+# Ports exposes UNIQUEMENT sur 127.0.0.1 (inaccessibles depuis le reseau).
+# Demarrer : docker compose up -d      Arreter : docker compose down
+image juiceshop: bkimminich/juice-shop@sha256:dfa4432a3f074ad84d795ffeeaf2e0d60c1ecbe1ad5e4a6858da6cfd3aadf35a
+image dvwa: ghcr.io/digininja/dvwa@sha256:563ed76f172b2199824bf02a091c22187f9b3771ad022a887979e0bf34ed9d1d

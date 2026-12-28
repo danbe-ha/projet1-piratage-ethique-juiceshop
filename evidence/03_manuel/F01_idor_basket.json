@@ -1,0 +1,18 @@
+{
+  "constat": "F01 - IDOR sur /rest/basket/{id}",
+  "contexte": "Compte authentifie danbe.test@lab.local, panier legitime id=6 (UserId 23).",
+  "requete_test": "GET /rest/basket/1  avec le meme jeton Bearer (celui du compte danbe.test@lab.local)",
+  "resultat": "HTTP 200 - contenu complet du panier id=1 (UserId 1), articles, quantites, prix, retourne alors que ce panier appartient a un autre utilisateur.",
+  "reponse_brute": {
+    "data": {
+      "id": 1,
+      "UserId": 1,
+      "Products": [
+        {"id": 1, "name": "Apple Juice (1000ml)", "BasketItem": {"quantity": 2}},
+        {"id": 2, "name": "Orange Juice (1000ml)", "BasketItem": {"quantity": 3}},
+        {"id": 3, "name": "Eggfruit Juice (500ml)", "BasketItem": {"quantity": 1}}
+      ]
+    },
+    "status": "success"
+  }
+}
